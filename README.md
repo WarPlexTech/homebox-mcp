@@ -71,14 +71,23 @@ docker run -d \
   --env TZ=Europe/Bucharest \
   --env HBOX_AUTH_API_KEY_PEPPER=$(cat hbox.pepper) \
   --volume /path/to/data/folder/:/data \
-  ghcr.io/sysadminsmedia/homebox:latest
-# ghcr.io/sysadminsmedia/homebox:latest-rootless
-# ghcr.io/sysadminsmedia/homebox:latest-hardened
+  ghcr.io/warplextech/homebox-mcp:nightly
+# ghcr.io/warplextech/homebox-mcp:nightly-rootless
+# ghcr.io/warplextech/homebox-mcp:nightly-hardened
 ```
 
 ## Native MCP server
 
-Build this fork with `docker build -t homebox-mcp .` and use `homebox-mcp` as the image in the example above or in your existing deployment. The upstream image shown above does not include this fork's changes.
+The fork publishes images to `ghcr.io/warplextech/homebox-mcp` for Linux AMD64 and ARM64. Each push to `develop` refreshes the nightly images. A daily rebuild at 00:00 UTC also uses `develop` once the workflow is on the default branch. Pull requests only build images.
+
+| Source | Standard | Rootless | Hardened |
+| --- | --- | --- | --- |
+| `develop` | `nightly` | `nightly-rootless` | `nightly-hardened` |
+| `main` | `main` | `main-rootless` | `main-hardened` |
+| Stable release | `latest` | `latest-rootless` | `latest-hardened` |
+| Example Git tag `v1.2.3` | `1.2.3` | `1.2.3-rootless` | `1.2.3-hardened` |
+
+Stable releases also publish major and minor aliases. Pin a version or digest for reproducible deployments. To build locally, run `docker build -t homebox-mcp .`.
 
 MCP is off by default. Choose your collection, open **Profile → Model Context Protocol (MCP)**, enable access and create a named token. Leave all write permissions unchecked for read-only access. Copy the endpoint and configure a Streamable HTTP client with an `Authorization: Bearer <token>` header. Keep the token secret and use HTTPS.
 

@@ -21,21 +21,7 @@ jobs:
           delete-untagged: true
           validate: true
           token: '${{ github.token }}'
-          package: homebox
+          package: homebox-mcp
           use-regex: true
-          exclude-tags: latest,latest-rootless,main,main-rootless,nightly,nightly-rootless,*.*.*,0.*,0,*.*.*-rootless,0.*-rootless,0-rootless
+          exclude-tags: '^(latest|main|nightly|[0-9]+([.][0-9]+){0,2})(-rootless|-hardened)?$'
           older-than: 180 days
-
-  delete-old-images-devcache:
-    name: Delete Old Devcache Images
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    steps:
-      - uses: dataaxiom/ghcr-cleanup-action@cd0cdb900b5dbf3a6f2cc869f0dbb0b8211f50c4
-        with:
-          dry-run: false
-          delete-untagged: true
-          token: '${{ github.token }}'
-          package: devcache
-          older-than: 90 days
