@@ -1261,6 +1261,28 @@
         }
     },
     "profile": {
+        "mcp": {
+            "title": "Model Context Protocol (MCP)",
+            "description": "Connect AI assistants to your current collection. These settings apply only to your account in this collection.",
+            "enable": "Enable MCP",
+            "disable": "Disable MCP",
+            "disabled": "Access is disabled. Enabling MCP also reactivates existing unexpired tokens.",
+            "instructions": "Choose Streamable HTTP in your client. Copy the endpoint and set the Authorization header to Bearer followed by a space and your token. Use HTTPS.",
+            "create": "Create token",
+            "revoke": "Revoke",
+            "confirm": "Revoke this token immediately? Connected clients will lose access.",
+            "once": "Save this token now. You can only see it once.",
+            "read": "Read inventory and attachments",
+            "items": "Create, edit and move items",
+            "organize": "Manage locations, tags and categories",
+            "files": "Upload and edit attachments",
+            "maintenance": "Edit maintenance",
+            "delete": "Allow permanent deletion within selected permissions",
+            "expiration": "Expiration (optional, local time)",
+            "error": "Could not update MCP access. Check the name and expiration, then try again.",
+            "load": "Could not load MCP settings.",
+            "copy_failed": "Clipboard unavailable. Select and copy the text manually."
+        },
         "active": "Active",
         "api_key_copied": "Copied to clipboard",
         "api_key_copy": "Copy",

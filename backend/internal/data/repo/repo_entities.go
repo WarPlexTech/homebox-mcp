@@ -3424,3 +3424,29 @@ func ConvertEntitiesToTree(items []FlatTreeItem) []TreeItem {
 		return *itemMap[id]
 	})
 }
+
+// InventorySnapshot loads the edges needed for both containment and physical
+// paths in a fixed number of queries, without per-item attachment lookups.
+func (r *EntityRepository) InventorySnapshot(ctx context.Context, gid uuid.UUID, details bool) ([]EntityOut, error) {
+	// Path resolution only needs the ID of each parent and override. Avoid
+	// duplicating notes, purchase details and custom fields for every edge.
+	ids := func(q *ent.EntityQuery) { q.Select(entity.FieldID) }
+	query := r.db.Entity.Query().Where(entity.HasGroupWith(group.ID(gid))).
+		WithParent(ids).WithLocation(ids).WithEntityType()
+	if details {
+		query.WithTag().WithFields()
+	} else {
+		query.Select(entity.FieldID, entity.FieldName)
+	}
+	rows, err := query.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := mapEach(rows, mapEntityOut)
+	for i, row := range rows {
+		if row.Edges.Location != nil {
+			out[i].LocationID = &row.Edges.Location.ID
+		}
+	}
+	return out, nil
+}

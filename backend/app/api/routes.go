@@ -25,6 +25,7 @@ import (
 	docs "github.com/sysadminsmedia/homebox/backend/app/api/static/docs"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent/authroles"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/repo"
+	"github.com/sysadminsmedia/homebox/backend/internal/mcpserver"
 )
 
 const prefix = "/api"
@@ -165,6 +166,16 @@ func (a *app) mountRoutes(r *chi.Mux, chain *errchain.ErrChain, repos *repo.AllR
 		// they share the auth rate limit to slow guessing with a stolen session.
 		r.Post("/users/self/oidc/link", chain.ToHandlerFunc(v1Ctrl.HandleOIDCLinkStart(), append(accountMW, a.mwAuthRateLimit)...))
 		r.Post("/users/self/oidc/unlink", chain.ToHandlerFunc(v1Ctrl.HandleOIDCUnlink(), append(accountMW, a.mwAuthRateLimit)...))
+
+		if !a.conf.Demo {
+			mcp := &mcpserver.Server{DB: a.db.Sql(), Repos: repos, Entities: a.services.Entities, MaxBytes: a.conf.Web.MaxUploadSize << 20}
+			r.Handle("/mcp", mcp)
+			manage := chain.ToHandlerFunc(errchain.HandlerFunc(mcp.Manage), accountMW...)
+			r.Get("/users/self/mcp", manage)
+			r.Put("/users/self/mcp", manage)
+			r.Post("/users/self/mcp", manage)
+			r.Delete("/users/self/mcp/{id}", manage)
+		}
 
 		// User API keys (static tokens that authenticate as the owning user)
 		r.Get("/users/self/api-keys", chain.ToHandlerFunc(v1Ctrl.HandleUserAPIKeysList(), accountMW...))

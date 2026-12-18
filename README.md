@@ -76,6 +76,16 @@ docker run -d \
 # ghcr.io/sysadminsmedia/homebox:latest-hardened
 ```
 
+## Native MCP server
+
+Build this fork with `docker build -t homebox-mcp .` and use `homebox-mcp` as the image in the example above or in your existing deployment. The upstream image shown above does not include this fork's changes.
+
+MCP is off by default. Choose your collection, open **Profile → Model Context Protocol (MCP)**, enable access and create a named token. Leave all write permissions unchecked for read-only access. Copy the endpoint and configure a Streamable HTTP client with an `Authorization: Bearer <token>` header. Keep the token secret and use HTTPS.
+
+Try asking “Where is my charger?” or “What is the total purchase value of the equipment in the garage?” Photo uploads require a client that can encode original file bytes.
+
+See the [MCP guide](docs/src/content/docs/en/api/mcp.md) for permissions, file transfer, examples, deployment and security.
+
 <!-- CONTRIBUTING -->
 
 ## Contributing

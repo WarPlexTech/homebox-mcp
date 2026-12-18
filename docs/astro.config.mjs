@@ -184,6 +184,7 @@ export default defineConfig({
                                         },
                                     ],
                                 },
+                                { slug: "api/mcp" },
                                 ...openAPISidebarGroups,
                             ],
                         },

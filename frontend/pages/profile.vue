@@ -24,6 +24,7 @@
   import BaseSectionHeader from "@/components/Base/SectionHeader.vue";
   import DetailsSection from "@/components/global/DetailsSection/DetailsSection.vue";
   import DateTime from "@/components/global/DateTime.vue";
+  import ProfileMcp from "~/components/Profile/Mcp.vue";
   import ProfileWorkloadIdentity from "~/components/Profile/WorkloadIdentity.vue";
   import PasswordScore from "~/components/global/PasswordScore.vue";
   import { PASSWORD_MIN_LENGTH, PASSWORD_RULES } from "~/lib/passwords";
@@ -39,6 +40,7 @@
   });
 
   const api = useUserApi();
+  const mcpPreferences = useViewPreferences();
   const confirm = useConfirm();
 
   const { openDialog, closeDialog } = useDialog();
@@ -567,6 +569,8 @@
           </div>
         </div>
       </BaseCard>
+
+      <ProfileMcp v-if="serverStatus && !serverStatus.demo" :key="mcpPreferences.collectionId ?? undefined" />
 
       <ProfileWorkloadIdentity />
 

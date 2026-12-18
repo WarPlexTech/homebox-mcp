@@ -18,6 +18,10 @@ export type OIDCLinkStartOut = { authUrl: string };
  * link or unlink an SSO identity). */
 export type UserSelf = UserOut & { hasPassword?: boolean };
 
+export type MCPGrant = { name: string; permissions: number; expires: number };
+export type MCPToken = MCPGrant & { id: string; created: number; used: number };
+export type MCPSettings = { enabled: boolean; tokens: MCPToken[]; groupId: string };
+
 export class UserApi extends BaseAPI {
   public self() {
     return this.http.get<Result<UserSelf>>({ url: route("/users/self") });
@@ -75,6 +79,22 @@ export class UserApi extends BaseAPI {
       url: route("/users/self/settings"),
       body: settings,
     });
+  }
+
+  public mcpSettings() {
+    return this.http.get<MCPSettings>({ url: route("/users/self/mcp") });
+  }
+
+  public enableMcp(enabled: boolean) {
+    return this.http.put<{ enabled: boolean }, void>({ url: route("/users/self/mcp"), body: { enabled } });
+  }
+
+  public createMcpToken(body: MCPGrant) {
+    return this.http.post<MCPGrant, { token: string }>({ url: route("/users/self/mcp"), body });
+  }
+
+  public revokeMcpToken(id: string) {
+    return this.http.delete<void>({ url: route(`/users/self/mcp/${id}`) });
   }
 
   public listApiKeys() {

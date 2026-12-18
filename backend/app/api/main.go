@@ -240,6 +240,7 @@ func run(cfg *config.Config) error {
 		// default. The key includes the app base path, because requests
 		// arrive here with the full URL path.
 		mid.MaxBodySizeByPath(cfg.Web.MaxUploadSize+1, map[string]int64{
+			strings.TrimSuffix(cfg.Web.AppBase, "/") + "/api/v1/mcp":          (cfg.Web.MaxUploadSize*4+2)/3 + 1,
 			strings.TrimSuffix(cfg.Web.AppBase, "/") + "/api/v1/group/import": cfg.Web.MaxImportSize + 1,
 		}),
 		middleware.Recoverer,
