@@ -11,11 +11,9 @@ import (
 
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
-	"github.com/pressly/goose/v3"
 	"github.com/sysadminsmedia/homebox/backend/internal/core/services"
 	"github.com/sysadminsmedia/homebox/backend/internal/core/services/reporting/eventbus"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/ent"
-	"github.com/sysadminsmedia/homebox/backend/internal/data/migrations"
 	"github.com/sysadminsmedia/homebox/backend/internal/data/repo"
 	"github.com/sysadminsmedia/homebox/backend/internal/sys/config"
 )
@@ -105,15 +103,7 @@ func generateResetLinkOffline(cfg *config.Config, email string) (string, error) 
 	c := ent.NewClient(ent.Driver(drv))
 	defer func() { _ = c.Close() }()
 
-	migrationsFs, err := migrations.Migrations(driver)
-	if err != nil {
-		return "", fmt.Errorf("load migrations: %w", err)
-	}
-	goose.SetBaseFS(migrationsFs)
-	if err := goose.SetDialect(driver); err != nil {
-		return "", fmt.Errorf("set dialect: %w", err)
-	}
-	if err := goose.Up(c.Sql(), driver); err != nil {
+	if err := runMigrations(c, driver); err != nil {
 		return "", fmt.Errorf("apply migrations: %w", err)
 	}
 

@@ -92,7 +92,28 @@ func runMigrations(c *ent.Client, driver string) error {
 		log.Error().Str("driver", driver).Msg("unsupported database driver")
 		return fmt.Errorf("unsupported database driver: %s", driver)
 	}
-	if err := goose.Up(c.Sql(), driver); err != nil {
+	// Official HomeBox v0.27.1 shipped the location override before the
+	// earlier-numbered warranty opt-in. The two migrations add independent
+	// columns. Check the entire preceding history strictly before allowing
+	// Goose to backfill just this one version, then resume normal validation.
+	const (
+		warrantyNotification = 20260513000000
+		locationOverride     = 20260821000000
+	)
+	db := c.Sql()
+	current, err := goose.GetDBVersion(db)
+	if err != nil {
+		return fmt.Errorf("read database version: %w", err)
+	}
+	if current == locationOverride {
+		if err := goose.UpTo(db, driver, warrantyNotification-1); err != nil {
+			return fmt.Errorf("validate pre-warranty migrations: %w", err)
+		}
+		if err := goose.UpTo(db, driver, warrantyNotification, goose.WithAllowMissing()); err != nil {
+			return fmt.Errorf("apply warranty notification migration: %w", err)
+		}
+	}
+	if err := goose.Up(db, driver); err != nil {
 		log.Error().Err(err).Msg("failed to migrate database")
 		return err
 	}
